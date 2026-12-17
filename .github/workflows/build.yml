@@ -1,0 +1,48 @@
+name: Build ChessHelper APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Stockfish ARM64 indir
+        run: |
+          wget -q https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-arm64-universal.tar.gz
+          tar -xzf stockfish-android-arm64-universal.tar.gz
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          cp stockfish/stockfish-android-arm64-universal app/src/main/jniLibs/arm64-v8a/libstockfish.so
+
+      - name: Gradle setup
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      - name: Gradle wrapper oluştur
+        run: gradle wrapper --gradle-version 8.2
+
+      - name: Gradle wrapper çalıştırılabilir yap
+        run: chmod +x gradlew
+
+      - name: APK derle (debug)
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: APK'yı artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessHelper-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7

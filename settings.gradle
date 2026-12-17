@@ -1,0 +1,2 @@
+rootProject.name = "RageChess"
+include ':app'
